@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            margin: 0;
+            color: #4a4a4a;
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        #search-box {
+            width: 50%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        .schedule {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .schedule-item {
+            display: flex;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .schedule-item.hide {
+            display: none;
+        }
+        .time-slot {
+            background-color: #6c5ce7;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-weight: bold;
+            transform: rotate(180deg);
+        }
+        .talk-details {
+            padding: 20px;
+            flex-grow: 1;
+        }
+        .talk-details h2 {
+            margin-top: 0;
+            color: #6c5ce7;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .categories {
+            margin-top: 15px;
+        }
+        .category {
+            display: inline-block;
+            background: #eee;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+        .break-item {
+            background-color: #a29bfe;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A one-day conference on the future of technology</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search-box" placeholder="Search by category (e.g., AI, Web, Cloud)...">
+        </div>
+
+        <div id="schedule-container" class="schedule">
+            <!-- Schedule will be dynamically generated here -->
+        </div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of Artificial Intelligence",
+                speakers: ["Dr. Evelyn Reed"],
+                categories: ["AI", "Machine Learning"],
+                description: "A deep dive into the next generation of AI and its potential impact on society and technology."
+            },
+            {
+                title: "Modern Web Development with WebAssembly",
+                speakers: ["John Doe", "Jane Smith"],
+                categories: ["Web", "Performance"],
+                description: "Explore how WebAssembly is changing the landscape of web development, enabling near-native performance in the browser."
+            },
+            {
+                title: "Cloud-Native Security Best Practices",
+                speakers: ["Samira Khan"],
+                categories: ["Cloud", "Security"],
+                description: "Learn how to secure your cloud-native applications and infrastructure from common threats and vulnerabilities."
+            },
+            {
+                title: "Building Scalable APIs with GraphQL",
+                speakers: ["Alex Johnson"],
+                categories: ["API", "Web"],
+                description: "An introduction to GraphQL and how it can be used to build flexible and efficient APIs for modern applications."
+            },
+            {
+                title: "The Quantum Computing Revolution",
+                speakers: ["Dr. Ben Carter", "Dr. Maria Garcia"],
+                categories: ["Quantum", "AI"],
+                description: "A look at the exciting world of quantum computing and its potential to solve some of the world's most complex problems."
+            },
+            {
+                title: "DevOps Culture: More Than Just Tools",
+                speakers: ["Chris Lee"],
+                categories: ["DevOps", "Culture"],
+                description: "Understand the cultural shift required for a successful DevOps transformation and how it can improve collaboration and productivity."
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const searchBox = document.getElementById('search-box');
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+            const formatTime = (date) => {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            };
+
+            const addMinutes = (date, minutes) => {
+                return new Date(date.getTime() + minutes * 60000);
+            };
+
+            const renderSchedule = (filter = '') => {
+                scheduleContainer.innerHTML = '';
+                let talkIndex = 0;
+                let tempTime = new Date(currentTime);
+
+                for (let i = 0; i < 8; i++) { // 6 talks + 1 lunch + 1 final break slot (not used)
+                    if (i === 3) { // Lunch Break after the 3rd talk
+                        const startTime = tempTime;
+                        const endTime = addMinutes(startTime, 60);
+                        const breakEl = document.createElement('div');
+                        breakEl.className = 'break-item';
+                        breakEl.innerHTML = `<h3>Lunch Break</h3><p>${formatTime(startTime)} - ${formatTime(endTime)}</p>`;
+                        scheduleContainer.appendChild(breakEl);
+                        tempTime = endTime;
+                        continue;
+                    }
+
+                    if (talkIndex < talks.length) {
+                        const talk = talks[talkIndex];
+                        const startTime = tempTime;
+                        const endTime = addMinutes(startTime, 60);
+
+                        const talkCategories = talk.categories.map(c => c.toLowerCase());
+                        const shouldShow = filter === '' || talkCategories.some(c => c.includes(filter.toLowerCase()));
+
+                        const talkEl = document.createElement('div');
+                        talkEl.className = 'schedule-item';
+                        if (!shouldShow) {
+                            talkEl.classList.add('hide');
+                        }
+
+                        talkEl.innerHTML = `
+                            <div class="time-slot">
+                                <span>${formatTime(startTime)} - ${formatTime(endTime)}</span>
+                            </div>
+                            <div class="talk-details">
+                                <h2>${talk.title}</h2>
+                                <div class="speakers">By: ${talk.speakers.join(', ')}</div>
+                                <p>${talk.description}</p>
+                                <div class="categories">
+                                    ${talk.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                        scheduleContainer.appendChild(talkEl);
+                        talkIndex++;
+                        tempTime = addMinutes(endTime, 10); // 10-minute break
+                    }
+                }
+            };
+
+            searchBox.addEventListener('input', (e) => {
+                renderSchedule(e.target.value);
+            });
+
+            renderSchedule(); // Initial render
+        });
+    </script>
+
+</body>
+</html>
